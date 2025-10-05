@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  sports-db:
+    image: mysql:8.0
+    container_name: sports-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: sports_db
+      MYSQL_USER: sports_user
+      MYSQL_PASSWORD: sports_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - sports_mysql_data:/var/lib/mysql
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - sports-network
+
+  sports-api:
+    build: .
+    container_name: sports-api
+    environment:
+      DATABASE_URL: mysql+pymysql://sports_user:sports_password@sports-db:3306/sports_db
+    ports:
+      - "8000:8000"
+    depends_on:
+      - sports-db
+    networks:
+      - sports-network
+    volumes:
+      - .:/app
+
+volumes:
+  sports_mysql_data:
+
+networks:
+  sports-network:
+    driver: bridge
